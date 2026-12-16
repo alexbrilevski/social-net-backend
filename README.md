@@ -34,7 +34,7 @@ The API is served at `http://localhost:5000/api/1.0/`. To check that it works, o
 
 ## Endpoints
 
-All paths start with `/api/1.0`. Except for `/health`, expected failures return HTTP 200 with a non-zero `resultCode` and the reasons in `messages`.
+All paths start with `/api/1.0`. Expected failures, such as invalid input, return HTTP 200 with a non-zero `resultCode` and the reasons in `messages`. Requests that need a signed-in user return 401 for guests, and unknown users or paths return 404.
 
 | Method | Path | Body | Description |
 |---|---|---|---|
@@ -44,6 +44,10 @@ All paths start with `/api/1.0`. Except for `/health`, expected failures return 
 | `DELETE` | `/auth/login` | | Sign out |
 | `GET` | `/auth/me` | | Get the signed-in user |
 | `GET` | `/security/get-captcha-url` | | Get a captcha image as a data URL: `{ "url": "..." }` |
+| `GET` | `/profile/:userId` | | Get a user's profile |
+| `PUT` | `/profile` | `fullName`, `aboutMe`, `lookingForAJob`, `lookingForAJobDescription`, `contacts` | Replace your profile (signed-in users) |
+| `GET` | `/profile/status/:userId` | | Get a user's status as a JSON string |
+| `PUT` | `/profile/status` | `status` | Update your status (signed-in users) |
 
 After 5 failed logins for the same account, `/auth/login` returns `resultCode` 10 and needs a `captcha`. Each captcha works for one attempt and expires after 5 minutes. The limit resets after a successful login or 15 minutes without attempts.
 
