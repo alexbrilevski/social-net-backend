@@ -1,7 +1,9 @@
 import request from "supertest";
 import { describe, expect, test } from "vitest";
-import { app } from "../src/app.ts";
+import { createApp } from "../src/app.ts";
 import { connectToDatabase, disconnectFromDatabase } from "../src/config/db.ts";
+
+const app = createApp();
 
 describe("App", () => {
   test("health check succeeds when the database is connected", async () => {

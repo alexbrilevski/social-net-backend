@@ -1,11 +1,11 @@
-import { app } from "./app.ts";
+import { createApp } from "./app.ts";
 import { connectToDatabase, disconnectFromDatabase } from "./config/db.ts";
 import { env } from "./config/env.ts";
 
 await connectToDatabase();
 console.log("Connected to MongoDB");
 
-const server = app.listen(env.PORT, (error) => {
+const server = createApp().listen(env.PORT, (error) => {
   if (error) {
     throw error;
   }
