@@ -51,6 +51,9 @@ All paths start with `/api/1.0`. Expected failures, such as invalid input, retur
 | `GET` | `/profile/status/:userId` | | Get a user's status as a JSON string |
 | `PUT` | `/profile/status` | `status` | Update your status (signed-in users) |
 | `PUT` | `/profile/photo` | multipart form with an `image` file | Replace your photo (signed-in users) |
+| `GET` | `/users?page=1&count=10` | | Get a page of users, newest first, up to 100 per page |
+| `POST` | `/follow/:userId` | | Follow a user (signed-in users) |
+| `DELETE` | `/follow/:userId` | | Unfollow a user (signed-in users) |
 
 Photos can be JPEG, PNG, WebP or GIF files up to 10 MB. They are cropped to squares of 100 and 400 pixels and served from `/uploads`.
 
@@ -62,6 +65,7 @@ After 5 failed logins for the same account, `/auth/login` returns `resultCode` 1
 |---|---|
 | `yarn dev` | Start the server and restart it on changes |
 | `yarn start` | Start the server |
+| `yarn seed` | Add 60 demo users to the local database, skipping existing ones |
 | `yarn test` | Run tests against the `social-net-test` database, which is cleared after each test |
 | `yarn typecheck` | Check types |
 | `yarn lint` | Run ESLint |
