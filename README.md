@@ -40,9 +40,12 @@ All paths start with `/api/1.0`. Except for `/health`, expected failures return 
 |---|---|---|---|
 | `GET` | `/health` | | Check the server and database |
 | `POST` | `/auth/register` | `email`, `login`, `password` | Create a user, without signing in |
-| `POST` | `/auth/login` | `email`, `password`, `rememberMe` | Sign in |
+| `POST` | `/auth/login` | `email`, `password`, `rememberMe`, `captcha` | Sign in |
 | `DELETE` | `/auth/login` | | Sign out |
 | `GET` | `/auth/me` | | Get the signed-in user |
+| `GET` | `/security/get-captcha-url` | | Get a captcha image as a data URL: `{ "url": "..." }` |
+
+After 5 failed logins for the same account, `/auth/login` returns `resultCode` 10 and needs a `captcha`. Each captcha works for one attempt and expires after 5 minutes. The limit resets after a successful login or 15 minutes without attempts.
 
 ## Scripts
 

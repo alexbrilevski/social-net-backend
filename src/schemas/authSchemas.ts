@@ -24,7 +24,11 @@ export const registerSchema = z.object(
 
 export const loginSchema = z.object(
   {
-    email: z.string("Email is required").trim().min(1, "Email is required"),
+    email: z
+      .string("Email is required")
+      .trim()
+      .min(1, "Email is required")
+      .max(254, "Incorrect email or password"),
     password: z
       .string("Password is required")
       .min(1, "Password is required")
@@ -33,6 +37,11 @@ export const loginSchema = z.object(
       .boolean("Remember me must be true or false")
       .nullish()
       .transform((value) => value ?? false),
+    captcha: z
+      .string("Captcha must be a string")
+      .trim()
+      .nullish()
+      .transform((value) => value ?? ""),
   },
   "Request body is required",
 );
