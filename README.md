@@ -31,6 +31,8 @@ The API is served at `http://localhost:5000/api/1.0/`. To check that it works, o
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/social-net` | Database connection string |
 | `SESSION_SECRET` | none, required | Signs session cookies, at least 32 characters |
 | `CLIENT_ORIGIN` | `http://localhost:3000` | Front-end origin allowed by CORS |
+| `PUBLIC_URL` | `http://localhost:<PORT>` | Server address used in photo links |
+| `UPLOADS_DIR` | `uploads` | Folder for uploaded photos |
 
 ## Endpoints
 
@@ -48,6 +50,9 @@ All paths start with `/api/1.0`. Expected failures, such as invalid input, retur
 | `PUT` | `/profile` | `fullName`, `aboutMe`, `lookingForAJob`, `lookingForAJobDescription`, `contacts` | Replace your profile (signed-in users) |
 | `GET` | `/profile/status/:userId` | | Get a user's status as a JSON string |
 | `PUT` | `/profile/status` | `status` | Update your status (signed-in users) |
+| `PUT` | `/profile/photo` | multipart form with an `image` file | Replace your photo (signed-in users) |
+
+Photos can be JPEG, PNG, WebP or GIF files up to 10 MB. They are cropped to squares of 100 and 400 pixels and served from `/uploads`.
 
 After 5 failed logins for the same account, `/auth/login` returns `resultCode` 10 and needs a `captcha`. Each captcha works for one attempt and expires after 5 minutes. The limit resets after a successful login or 15 minutes without attempts.
 

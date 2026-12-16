@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -10,6 +12,7 @@ export default defineConfig({
       MONGODB_URI:
         process.env.TEST_MONGODB_URI ??
         "mongodb://127.0.0.1:27017/social-net-test",
+      UPLOADS_DIR: path.join(tmpdir(), "social-net-test-uploads"),
       SESSION_SECRET: "test-secret-that-is-long-enough-for-tests",
     },
   },

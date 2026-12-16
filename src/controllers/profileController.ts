@@ -3,6 +3,12 @@ import createHttpError from "http-errors";
 import { isValidObjectId } from "mongoose";
 import { User } from "../models/User.ts";
 import { profileSchema, statusSchema } from "../schemas/profileSchemas.ts";
+import {
+  createAvatar,
+  deletePhotos,
+  getPhotoUrls,
+  savePhotos,
+} from "../services/photoService.ts";
 import { failure, success } from "../utils/apiResponse.ts";
 import { getErrorMessages } from "../utils/validation.ts";
 
@@ -29,7 +35,7 @@ export const getProfile: RequestHandler<UserIdParams> = async (req, res) => {
     lookingForAJob: user.lookingForAJob,
     lookingForAJobDescription: user.lookingForAJobDescription,
     contacts: user.contacts,
-    photos: user.photos,
+    photos: getPhotoUrls(user.photos),
   });
 };
 
@@ -58,4 +64,27 @@ export const updateStatus: RequestHandler = async (req, res) => {
 
   await User.updateOne({ _id: req.session.userId }, { $set: result.data });
   res.json(success({}));
+};
+
+export const updatePhoto: RequestHandler = async (req, res) => {
+  const images = req.file && (await createAvatar(req.file.buffer));
+  if (!images) {
+    res.json(failure(["Image must be a valid JPEG, PNG, WebP or GIF file"]));
+    return;
+  }
+
+  const photos = await savePhotos(images);
+  const previousUser = await User.findOneAndUpdate(
+    { _id: req.session.userId },
+    { $set: { photos } },
+    { returnDocument: "before" },
+  ).catch(async (error: unknown) => {
+    await deletePhotos(photos);
+    throw error;
+  });
+
+  if (previousUser) {
+    await deletePhotos(previousUser.photos);
+  }
+  res.json(success({ photos: getPhotoUrls(photos) }));
 };
