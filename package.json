@@ -21,6 +21,8 @@
     "http-errors": "^2.0.1",
     "mongodb": "7.9.1",
     "mongoose": "^9.13.5",
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6",
     "svg-captcha": "^1.4.0",
     "zod": "^4.6.7"
   },
@@ -30,6 +32,7 @@
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/http-errors": "^2.0.5",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24",
     "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
