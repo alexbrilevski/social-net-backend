@@ -10,6 +10,7 @@ export default defineConfig({
       MONGODB_URI:
         process.env.TEST_MONGODB_URI ??
         "mongodb://127.0.0.1:27017/social-net-test",
+      SESSION_SECRET: "test-secret-that-is-long-enough-for-tests",
     },
   },
 });
