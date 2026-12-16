@@ -2177,6 +2177,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"opentype.js@npm:^0.7.3":
+  version: 0.7.3
+  resolution: "opentype.js@npm:0.7.3"
+  dependencies:
+    tiny-inflate: "npm:^1.0.2"
+  bin:
+    ot: ./bin/ot
+  checksum: 10c0/2f8e6d21a4610c7113ae7a5384e17e7356743ea89ce52808620f204b7e03cb86cbade586fc201f114ccc8598356796d1c057e7c981584f3e88a4bc77c33a02dc
+  languageName: node
+  linkType: hard
+
 "optionator@npm:^0.9.3":
   version: 0.9.4
   resolution: "optionator@npm:0.9.4"
@@ -2565,6 +2576,7 @@ __metadata:
     mongodb: "npm:7.9.1"
     mongoose: "npm:^9.13.5"
     supertest: "npm:^7.3.2"
+    svg-captcha: "npm:^1.4.0"
     typescript: "npm:~6.0.2"
     typescript-eslint: "npm:^8.76.0"
     vite: "npm:^8.4.3"
@@ -2631,10 +2643,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"svg-captcha@npm:^1.4.0":
+  version: 1.4.0
+  resolution: "svg-captcha@npm:1.4.0"
+  dependencies:
+    opentype.js: "npm:^0.7.3"
+  checksum: 10c0/6a83c0485dd119433d17f4e5615d8159ef35e353f268f65ba07e3e2adaed28cee700dee4e56c9b1212b0ca7e8a8bb239d1298542e41f0b0db384698189db0c5f
+  languageName: node
+  linkType: hard
+
 "tar@npm:^8.0.2":
   version: 8.1.8
   resolution: "tar@npm:8.1.8"
   checksum: 10c0/e32426b6256d49d1247b6c0c9b641252d475281a4cbde9e9addba5049c18336747b7bbf2a30a17672f7247557584f8ba2599b14463aa9eaaab402930a1a038d5
+  languageName: node
+  linkType: hard
+
+"tiny-inflate@npm:^1.0.2":
+  version: 1.0.3
+  resolution: "tiny-inflate@npm:1.0.3"
+  checksum: 10c0/fab687537254f6ec44c9a2e880048fe70da3542aba28f73cda3e74c95cabf342a339372f2a6c032e322324f01accc03ca26c04ba2bad9b3eb8cf3ee99bba7f9b
   languageName: node
   linkType: hard
 

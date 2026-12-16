@@ -3,7 +3,13 @@ import { mongo } from "mongoose";
 import { REMEMBER_ME_MS, SESSION_COOKIE_NAME } from "../config/session.ts";
 import { caseInsensitive, User } from "../models/User.ts";
 import { loginSchema, registerSchema } from "../schemas/authSchemas.ts";
-import { failure, success } from "../utils/apiResponse.ts";
+import { checkCaptcha } from "../services/captchaService.ts";
+import {
+  countLoginAttempt,
+  MAX_ATTEMPTS_WITHOUT_CAPTCHA,
+  resetLoginAttempts,
+} from "../services/loginAttemptsService.ts";
+import { failure, ResultCode, success } from "../utils/apiResponse.ts";
 import { hashPassword, verifyPassword } from "../utils/password.ts";
 import { destroySession, regenerateSession } from "../utils/session.ts";
 import { getErrorMessages } from "../utils/validation.ts";
@@ -59,16 +65,41 @@ export const login: RequestHandler = async (req, res) => {
     res.json(failure(getErrorMessages(result.error)));
     return;
   }
-  const { email, password, rememberMe } = result.data;
+  const { email, password, rememberMe, captcha } = result.data;
 
   const user = await User.findOne({ email })
     .collation(caseInsensitive)
     .select("+passwordHash");
+
+  // Counting before checking the password keeps the limit exact even when
+  // many requests arrive at once.
+  const attemptsKey = user?.id ?? email.toLowerCase();
+  const attempts = await countLoginAttempt(attemptsKey);
+
+  if (attempts > MAX_ATTEMPTS_WITHOUT_CAPTCHA) {
+    const isCaptchaCorrect =
+      captcha !== "" && (await checkCaptcha(req.session.captchaId, captcha));
+    if (!isCaptchaCorrect) {
+      const message = captcha
+        ? "Incorrect symbols from the image"
+        : "Enter the symbols from the image";
+      res.json(failure([message], ResultCode.CaptchaIsRequired));
+      return;
+    }
+  }
+
   const isPasswordCorrect = await verifyPassword(password, user?.passwordHash);
   if (!user || !isPasswordCorrect) {
-    res.json(failure(["Incorrect email or password"]));
+    // Asks for the captcha as soon as the next attempt will need it.
+    const resultCode =
+      attempts >= MAX_ATTEMPTS_WITHOUT_CAPTCHA
+        ? ResultCode.CaptchaIsRequired
+        : ResultCode.Error;
+    res.json(failure(["Incorrect email or password"], resultCode));
     return;
   }
+
+  await resetLoginAttempts(attemptsKey);
 
   // A new session id on login protects against session fixation.
   await regenerateSession(req);

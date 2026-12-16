@@ -6,6 +6,7 @@ import { env } from "./env.ts";
 declare module "express-session" {
   interface SessionData {
     userId: string;
+    captchaId: string;
   }
 }
 
