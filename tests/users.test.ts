@@ -55,7 +55,7 @@ describe("Users list", () => {
         {
           id: otherIds[2],
           name: "user3",
-          status: "",
+          status: null,
           photos: { small: null, large: null },
           followed: false,
         },
@@ -75,23 +75,79 @@ describe("Users list", () => {
     expect(names).toEqual([["user3", "user2"], ["user1", "alex"], []]);
   });
 
-  test("doesn't include the signed-in user", async () => {
+  test("includes the signed-in user, who isn't marked as followed", async () => {
     const response = await agent.get(USERS);
 
-    expect(response.body.totalCount).toBe(3);
-    expect(response.body.items.map((item: Item) => item.id)).not.toContain(userId);
+    expect(response.body.totalCount).toBe(4);
+    expect(response.body.items).toContainEqual(
+      expect.objectContaining({ id: userId, followed: false }),
+    );
   });
 
-  test.each(["page=0", "page=abc", "page=1.5", "count=0", "count=101"])(
-    "rejects %s",
-    async (query) => {
-      const response = await request(app).get(`${USERS}?${query}`);
+  test("returns the status, or null if it's empty", async () => {
+    await User.updateOne({ _id: otherIds[0] }, { status: "Busy" });
+    const response = await request(app).get(USERS);
+    const statuses = response.body.items.map(
+      (item: Item & { status: string | null }) => item.status,
+    );
 
-      expect(response.status).toBe(200);
-      expect(response.body.items).toEqual([]);
-      expect(response.body.error).toMatch(/must be a whole number/);
-    },
-  );
+    expect(statuses).toEqual([null, null, "Busy", null]);
+  });
+
+  test("searches names, ignoring letter case and special characters", async () => {
+    await User.updateOne({ _id: otherIds[0] }, { fullName: "Anna Novak" });
+    await User.updateOne({ _id: otherIds[1] }, { fullName: "Boris (Admin)" });
+    const search = async (term: string) => {
+      const response = await request(app).get(USERS).query({ term });
+      return response.body.items.map((item: Item) => item.name);
+    };
+
+    expect(await search("NOVAK")).toEqual(["Anna Novak"]);
+    expect(await search("(admin)")).toEqual(["Boris (Admin)"]);
+    expect(await search(".*")).toEqual([]);
+    expect(await search("")).toHaveLength(4);
+  });
+
+  test("filters by following and counts only matching users", async () => {
+    await agent.post(`${FOLLOW}/${otherIds[0]}`);
+    const ids = async (friend: string, client = agent) => {
+      const response = await client.get(USERS).query({ friend, count: 1 });
+      return [response.body.totalCount, response.body.items.length];
+    };
+
+    expect(await ids("true")).toEqual([1, 1]);
+    expect(await ids("false")).toEqual([3, 1]);
+    // Guests follow no one.
+    expect(await ids("true", request.agent(app))).toEqual([0, 0]);
+    expect(await ids("false", request.agent(app))).toEqual([4, 1]);
+  });
+
+  test("combines search and following filters", async () => {
+    await agent.post(`${FOLLOW}/${otherIds[0]}`);
+    await agent.post(`${FOLLOW}/${otherIds[1]}`);
+    const response = await agent
+      .get(USERS)
+      .query({ friend: "true", term: "user2" });
+
+    expect(response.body.items.map((item: Item) => item.id)).toEqual([
+      otherIds[1],
+    ]);
+  });
+
+  test.each([
+    ["page=0", "Page must be a whole number from 1 to 1000000"],
+    ["page=abc", "Page must be a whole number from 1 to 1000000"],
+    ["page=1.5", "Page must be a whole number from 1 to 1000000"],
+    ["count=0", "Count must be a whole number from 1 to 100"],
+    ["count=101", "Count must be a whole number from 1 to 100"],
+    ["friend=yes", "Friend must be true or false"],
+    ["term=a&term=b", "Term must be a string"],
+  ])("rejects %s", async (query, error) => {
+    const response = await request(app).get(`${USERS}?${query}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ items: [], totalCount: 0, error });
+  });
 });
 
 describe("Following", () => {
@@ -105,6 +161,16 @@ describe("Following", () => {
     const unfollow = await agent.delete(`${FOLLOW}/${otherIds[0]}`);
     expect(unfollow.body.resultCode).toBe(0);
     expect(await getFollowedIds()).toEqual([]);
+  });
+
+  test("checks whether the user is followed", async () => {
+    const path = `${FOLLOW}/${otherIds[0]}`;
+    expect((await agent.get(path)).body).toBe(false);
+
+    await agent.post(path);
+    const response = await agent.get(path);
+    expect(response.status).toBe(200);
+    expect(response.body).toBe(true);
   });
 
   test("repeated and simultaneous requests are harmless", async () => {
@@ -128,6 +194,7 @@ describe("Following", () => {
   });
 
   test.each([UNKNOWN_ID, "undefined"])("returns 404 for id %s", async (id) => {
+    expect((await agent.get(`${FOLLOW}/${id}`)).status).toBe(404);
     expect((await agent.post(`${FOLLOW}/${id}`)).status).toBe(404);
     expect((await agent.delete(`${FOLLOW}/${id}`)).status).toBe(404);
   });
@@ -135,6 +202,7 @@ describe("Following", () => {
   test("guests can't follow or unfollow", async () => {
     const path = `${FOLLOW}/${otherIds[0]}`;
 
+    expect((await request(app).get(path)).status).toBe(401);
     expect((await request(app).post(path)).status).toBe(401);
     expect((await request(app).delete(path)).status).toBe(401);
   });

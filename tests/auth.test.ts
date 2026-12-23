@@ -183,6 +183,16 @@ describe("Login", () => {
   });
 });
 
+test("POST /auth/logout signs the user out too", async () => {
+  await register();
+  const agent = request.agent(app);
+  await agent.post(LOGIN).send(credentials);
+
+  const response = await agent.post("/api/1.0/auth/logout");
+  expect(response.body).toEqual({ data: {}, resultCode: 0, messages: [] });
+  expect((await agent.get(ME)).body.resultCode).toBe(1);
+});
+
 describe("Current user", () => {
   test("returns resultCode 1 with HTTP 200 for a guest", async () => {
     const response = await request(app).get(ME);
