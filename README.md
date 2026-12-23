@@ -44,6 +44,7 @@ All paths start with `/api/1.0`. Expected failures, such as invalid input, retur
 | `POST` | `/auth/register` | `email`, `login`, `password` | Create a user, without signing in |
 | `POST` | `/auth/login` | `email`, `password`, `rememberMe`, `captcha` | Sign in |
 | `DELETE` | `/auth/login` | | Sign out |
+| `POST` | `/auth/logout` | | Sign out, same as `DELETE /auth/login` |
 | `GET` | `/auth/me` | | Get the signed-in user |
 | `GET` | `/security/get-captcha-url` | | Get a captcha image as a data URL: `{ "url": "..." }` |
 | `GET` | `/profile/:userId` | | Get a user's profile |
@@ -51,7 +52,8 @@ All paths start with `/api/1.0`. Expected failures, such as invalid input, retur
 | `GET` | `/profile/status/:userId` | | Get a user's status as a JSON string |
 | `PUT` | `/profile/status` | `status` | Update your status (signed-in users) |
 | `PUT` | `/profile/photo` | multipart form with an `image` file | Replace your photo (signed-in users) |
-| `GET` | `/users?page=1&count=10` | | Get a page of users, newest first, up to 100 per page |
+| `GET` | `/users?page=1&count=10&term=&friend=` | | Get a page of users, newest first, up to 100 per page. `term` searches names; `friend=true` returns only followed users and `friend=false` only the others |
+| `GET` | `/follow/:userId` | | Check if you follow a user: `true` or `false` (signed-in users) |
 | `POST` | `/follow/:userId` | | Follow a user (signed-in users) |
 | `DELETE` | `/follow/:userId` | | Unfollow a user (signed-in users) |
 

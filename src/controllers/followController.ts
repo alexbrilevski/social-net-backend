@@ -29,3 +29,14 @@ export const unfollowUser: RequestHandler<UserIdParams> = async (req, res) => {
   });
   res.json(success({}));
 };
+
+// The front end expects a plain true or false, without the usual wrapper.
+export const isFollowing: RequestHandler<UserIdParams> = async (req, res) => {
+  const user = await findUserOrThrow(req.params.userId);
+
+  const follow = await Follow.exists({
+    follower: req.session.userId,
+    following: user._id,
+  });
+  res.json(follow !== null);
+};
