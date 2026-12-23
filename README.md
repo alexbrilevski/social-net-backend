@@ -56,6 +56,11 @@ All paths start with `/api/1.0`. Expected failures, such as invalid input, retur
 | `GET` | `/follow/:userId` | | Check if you follow a user: `true` or `false` (signed-in users) |
 | `POST` | `/follow/:userId` | | Follow a user (signed-in users) |
 | `DELETE` | `/follow/:userId` | | Unfollow a user (signed-in users) |
+| `GET` | `/profile/:userId/posts?page=1&count=10` | | A user's posts, newest first: `{ items, totalCount, error }` |
+| `POST` | `/profile/posts` | `postText` | Add a post to your profile, up to 1000 characters (signed-in users) |
+| `DELETE` | `/profile/posts/:postId` | | Delete one of your posts (signed-in users) |
+| `PUT` | `/profile/posts/:postId/like` | | Like a post (signed-in users) |
+| `DELETE` | `/profile/posts/:postId/like` | | Remove your like (signed-in users) |
 
 ### Dialogs
 
