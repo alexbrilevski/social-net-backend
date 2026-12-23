@@ -57,6 +57,23 @@ All paths start with `/api/1.0`. Expected failures, such as invalid input, retur
 | `POST` | `/follow/:userId` | | Follow a user (signed-in users) |
 | `DELETE` | `/follow/:userId` | | Unfollow a user (signed-in users) |
 
+### Dialogs
+
+All dialog endpoints are for signed-in users. A message can be up to 1000 characters.
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| `GET` | `/dialogs` | | Your conversations, most recently active first, with new message counts |
+| `PUT` | `/dialogs/:userId` | | Start a conversation, or move it to the top of your list |
+| `GET` | `/dialogs/:userId/messages?page=1&count=10` | | Messages, newest page first; each page is in time order. Marks received messages as viewed |
+| `POST` | `/dialogs/:userId/messages` | `body` | Send a message |
+| `GET` | `/dialogs/:userId/messages/new?newerThen=<date>` | | Up to 100 messages added after an ISO date. Marks received messages as viewed |
+| `GET` | `/dialogs/messages/new/count` | | Number of unread messages sent to you |
+| `GET` | `/dialogs/messages/:messageId/viewed` | | Whether the recipient has viewed the message: `true` or `false` |
+| `POST` | `/dialogs/messages/:messageId/spam` | | Mark a message sent to you as spam and hide it for you |
+| `DELETE` | `/dialogs/messages/:messageId` | | Delete a message for you only |
+| `PUT` | `/dialogs/messages/:messageId/restore` | | Restore a message you deleted or marked as spam |
+
 Photos can be JPEG, PNG, WebP or GIF files up to 10 MB. They are cropped to squares of 100 and 400 pixels and served from `/uploads`.
 
 After 5 failed logins for the same account, `/auth/login` returns `resultCode` 10 and needs a `captcha`. Each captcha works for one attempt and expires after 5 minutes. The limit resets after a successful login or 15 minutes without attempts.

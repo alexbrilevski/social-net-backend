@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authRouter } from "./authRoutes.ts";
+import { dialogsRouter } from "./dialogsRoutes.ts";
 import { followRouter } from "./followRoutes.ts";
 import { healthRouter } from "./healthRoutes.ts";
 import { profileRouter } from "./profileRoutes.ts";
@@ -14,3 +15,4 @@ apiRouter.use("/profile", profileRouter);
 apiRouter.use("/security", securityRouter);
 apiRouter.use("/users", usersRouter);
 apiRouter.use("/follow", followRouter);
+apiRouter.use("/dialogs", dialogsRouter);
