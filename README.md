@@ -6,7 +6,7 @@ REST API for the Social Net React app. Built with Node.js, Express, TypeScript a
 
 - Node.js 24 or newer
 - Yarn 4
-- MongoDB on `localhost:27017`
+- MongoDB on `localhost:27017` to run the server (tests start their own)
 
 ## Getting started
 
@@ -66,6 +66,6 @@ After 5 failed logins for the same account, `/auth/login` returns `resultCode` 1
 | `yarn dev` | Start the server and restart it on changes |
 | `yarn start` | Start the server |
 | `yarn seed` | Add 60 demo users to the local database, skipping existing ones |
-| `yarn test` | Run tests against the `social-net-test` database, which is cleared after each test |
+| `yarn test` | Run tests against a temporary MongoDB, without Docker; the first run downloads MongoDB, about 100 MB |
 | `yarn typecheck` | Check types |
 | `yarn lint` | Run ESLint |
