@@ -74,6 +74,15 @@ All dialog endpoints are for signed-in users. A message can be up to 1000 charac
 | `DELETE` | `/dialogs/messages/:messageId` | | Delete a message for you only |
 | `PUT` | `/dialogs/messages/:messageId/restore` | | Restore a message you deleted or marked as spam |
 
+### Common chat
+
+A WebSocket chat for all signed-in users at `ws://localhost:5000/handlers/ChatHandler.ashx`, the same path as in the original API. Connections must come from `CLIENT_ORIGIN` and carry the session cookie.
+
+- On connecting, the client receives the last 100 messages as `[{ "message", "photo", "userId", "userName" }]`, oldest first.
+- The client sends plain text. Every client then receives the new message in the same array format.
+- Empty messages, messages over 1000 characters and more than 5 messages per second from one user are ignored.
+- Signing out closes the user's chat connections.
+
 Photos can be JPEG, PNG, WebP or GIF files up to 10 MB. They are cropped to squares of 100 and 400 pixels and served from `/uploads`.
 
 After 5 failed logins for the same account, `/auth/login` returns `resultCode` 10 and needs a `captcha`. Each captcha works for one attempt and expires after 5 minutes. The limit resets after a successful login or 15 minutes without attempts.
