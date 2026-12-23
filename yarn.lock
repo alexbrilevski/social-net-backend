@@ -818,6 +818,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/ws@npm:^8.18.2":
+  version: 8.18.2
+  resolution: "@types/ws@npm:8.18.2"
+  dependencies:
+    "@types/node": "npm:*"
+  checksum: 10c0/8cf79499d26df06ffc27109fc86f1400371a5932082a4c1269be3f11e22b9e5a403a4ba2c1a3245d5fae420c270571aa833142a3d7fdce8f6cd24a45c52a98e4
+  languageName: node
+  linkType: hard
+
 "@typescript-eslint/eslint-plugin@npm:8.76.0":
   version: 8.76.0
   resolution: "@typescript-eslint/eslint-plugin@npm:8.76.0"
@@ -3276,6 +3285,7 @@ __metadata:
     "@types/multer": "npm:^2.3.0"
     "@types/node": "npm:^24"
     "@types/supertest": "npm:^7.2.1"
+    "@types/ws": "npm:^8.18.2"
     connect-mongo: "npm:^6.0.0"
     cors: "npm:^2.8.6"
     eslint: "npm:^10.17.0"
@@ -3294,6 +3304,7 @@ __metadata:
     typescript-eslint: "npm:^8.76.0"
     vite: "npm:^8.4.3"
     vitest: "npm:^5.1.2"
+    ws: "npm:^8.23.4"
     zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
@@ -3781,6 +3792,21 @@ __metadata:
   version: 1.0.2
   resolution: "wrappy@npm:1.0.2"
   checksum: 10c0/56fece1a4018c6a6c8e28fbc88c87e0fbf4ea8fd64fc6c63b18f4acc4bd13e0ad2515189786dd2c30d3eec9663d70f4ecf699330002f8ccb547e4a18231fc9f0
+  languageName: node
+  linkType: hard
+
+"ws@npm:^8.23.4":
+  version: 8.23.4
+  resolution: "ws@npm:8.23.4"
+  peerDependencies:
+    bufferutil: ^4.0.1
+    utf-8-validate: ">=5.0.2"
+  peerDependenciesMeta:
+    bufferutil:
+      optional: true
+    utf-8-validate:
+      optional: true
+  checksum: 10c0/81233c045521475503b5d7a36d60103bdafbdbb9640ef2c6413e1f11002cc0c88271ddfe0a0df1370e4d8d2021cffeaf25bab16c01eb4b7946f1b1ab0f31b836
   languageName: node
   linkType: hard
 

@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { mongo } from "mongoose";
+import { closeChatConnections } from "../chat/chatServer.ts";
 import { REMEMBER_ME_MS, SESSION_COOKIE_NAME } from "../config/session.ts";
 import { caseInsensitive, User } from "../models/User.ts";
 import { loginSchema, registerSchema } from "../schemas/authSchemas.ts";
@@ -112,7 +113,9 @@ export const login: RequestHandler = async (req, res) => {
 };
 
 export const logout: RequestHandler = async (req, res) => {
+  const { sessionID } = req;
   await destroySession(req);
+  closeChatConnections(sessionID);
   res.clearCookie(SESSION_COOKIE_NAME);
   res.json(success({}));
 };
